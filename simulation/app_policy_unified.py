@@ -202,8 +202,9 @@ def estimate_nuisance(dict_data, rct_index0, rct_index1, rct_index, os_index, q)
     var_rct0_hat_h = np.clip(var_rct0_hat_h, 1e-6, None)
     var_os0_hat_h = np.clip(var_os0_hat_h, 1e-6, None)
 
-    # Rc uses h-adjusted external variance ratio
-    r0c_hat = var_rct0_hat_h / var_os0_hat_h
+    # Corrected variance ratio under Assumption 4:
+    # r0_c(X) = {h'(mu0(X))}^2 Var(Y|X,A=0,G=1) / Var(Y|X,A=0,G=0)
+    r0c_hat = (beta_hat ** 2) * (var_rct0_hat_h / var_os0_hat_h)
 
     # ------------------------------------------------------------
     # 6) Optional: corrected pseudo-outcome under linear h

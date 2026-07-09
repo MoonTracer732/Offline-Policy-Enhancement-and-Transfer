@@ -24,7 +24,7 @@
 
 ### Experimental Setup and Evaluation Procedure
 
-We conduct $T = 50$ independent trials for each estimation method to assess stability. The complete procedure for a single trial is as follows.
+We conduct T = 50 independent trials for each estimation method to assess stability. The complete procedure for a single trial is as follows.
 
 **Full-Sample Plug-in Estimation.** In each trial, all nuisance functions are first estimated using the entire available sample. Specifically: (i) $\hat{\mu}_0(X) = \mathbb{E}[Y(0) \mid X, G=1]$ is estimated via linear regression fitted on the RCT control group ($A=0, G=1$), and $\hat{\mu}_1(X) = \mathbb{E}[Y(1) \mid X, G=1]$ via linear regression fitted on the RCT treated group ($A=1, G=1$); (ii) the experimental propensity score $\hat{e}(X) = P(A=1 \mid X, G=1)$ is estimated via logistic regression on the RCT sample; (iii) the sampling probability $\hat{s}(X) = P(G=1 \mid X)$ and the marginal propensity score $\hat{p}(X) = P(A=1 \mid X)$ are estimated via logistic regression on the full sample; (iv) the variance ratio $\hat{r}_0(X)$ is obtained by fitting variance regression models separately on the RCT control group and the external observational sample (OS). All nuisance predictions are obtained by applying the fitted models to the same full sample, and propensity scores are clipped to $[0.1, 0.9]$ for numerical stability.
 

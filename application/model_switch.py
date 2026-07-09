@@ -258,11 +258,20 @@ class Model_policy4_sw(nn.Module):
                 #     + indicator* ((g_batch*(1-s_batch) / (1-q)) * (((1 - pred) * (1 - a_batch) * (y_batch - mu0_batch)) / pw0_batch)) \
                 #     + indicator* (((1-g_batch)*(1-s_batch) / (1-q)) * (((1 - pred) * r0_batch * ((y_batch - h_mu0_batch))) / (h_prime_mu0_batch * pw0_batch))) \
                 #     + (((1-g_batch) / (1-q)) * (pred * mu1_batch + (1 - pred) * mu0_batch)))
+                # loss0 = -torch.mean(
+                #     indicator1 * ((g_batch*(1-s_batch)/(1-q)) * ((pred * a_batch * (y_batch - mu1_batch)) / pw1_batch))
+                #     + indicator0 * ((g_batch*(1-s_batch)/(1-q)) * (((1 - pred) * (1 - a_batch) * (y_batch - mu0_batch)) / pw0_batch))
+                #     + indicator0 * (((1-g_batch)*(1-s_batch)/(1-q)) * (((1 - pred) * (1 - a_batch) * r0_batch * (y_batch - h_mu0_batch)) / (h_prime_mu0_batch * pw0_batch)))
+                #     + (((1-g_batch)/(1-q)) * (pred * mu1_batch + (1 - pred) * mu0_batch)))
+                indicator1 = (pw1_batch >= 0.15).float()
+                indicator0 = (pw0_batch >= 0.15).float()
+
                 loss0 = -torch.mean(
-                    indicator1 * ((g_batch*(1-s_batch)/(1-q)) * ((pred * a_batch * (y_batch - mu1_batch)) / pw1_batch))
-                    + indicator0 * ((g_batch*(1-s_batch)/(1-q)) * (((1 - pred) * (1 - a_batch) * (y_batch - mu0_batch)) / pw0_batch))
-                    + indicator0 * (((1-g_batch)*(1-s_batch)/(1-q)) * (((1 - pred) * (1 - a_batch) * r0_batch * (y_batch - h_mu0_batch)) / (h_prime_mu0_batch * pw0_batch)))
-                    + (((1-g_batch)/(1-q)) * (pred * mu1_batch + (1 - pred) * mu0_batch)))
+                    indicator1 * ((g_batch * s_batch / q) * ((pred * a_batch * (y_batch - mu1_batch)) / pw1_batch)) \
+                    + indicator0 * ((g_batch * s_batch / q) * (((1.0 - pred) * (1.0 - a_batch) * (y_batch - mu0_batch)) / pw0_batch)) \
+                    + indicator0 * (((1.0 - g_batch) * s_batch / q) * (((1.0 - pred) * (1.0 - a_batch) * r0_batch * (y_batch - h_mu0_batch)) / (h_prime_mu0_batch * pw0_batch))) \
+                    + ((g_batch / q) * (pred * mu1_batch + (1.0 - pred) * mu0_batch))
+                )
 
                 optimizer.zero_grad()
                 loss0.backward()

@@ -242,17 +242,20 @@ class Model_policy_IPW4(nn.Module):
 
                 pred = self.model(x_batch)
 
-                loss_IPW4 = -torch.mean(
-                    ((g_batch * (1 - s_batch) / (1 - q)) * ((pred * a_batch * y_batch) / pw1_batch))
-                    + ((g_batch * (1 - s_batch) / (1 - q)) * (((1 - pred) * (1 - a_batch) * y_batch) / pw0_batch))
-                    + (((1 - g_batch) * (1 - s_batch) / (1 - q)) *
-                    (((1 - pred) * (1 - a_batch) * r0_batch * (y_batch - h_mu0_batch)) /
-                        (h_prime_mu0_batch * pw0_batch))))
+                # loss_IPW4 = -torch.mean(
+                #     ((g_batch * (1 - s_batch) / (1 - q)) * ((pred * a_batch * y_batch) / pw1_batch))
+                #     + ((g_batch * (1 - s_batch) / (1 - q)) * (((1 - pred) * (1 - a_batch) * y_batch) / pw0_batch))
+                #     + (((1 - g_batch) * (1 - s_batch) / (1 - q)) *
+                #     (((1 - pred) * (1 - a_batch) * r0_batch * (y_batch - h_mu0_batch)) /
+                #         (h_prime_mu0_batch * pw0_batch))))
                 # loss_IPW4 = -torch.mean(
                 #     ((g_batch*s_batch / q) * ((pred * a_batch * y_batch) / pw1_batch)) \
                 #     + ((g_batch*s_batch / q) * (((1 - pred) * (1 - a_batch) * y_batch) / pw0_batch)) \
                 #     + (((1-g_batch)*s_batch / q) * (((1 - pred) * (1 - a_batch) * (y_batch - h_mu0_batch) *r0_batch) / (h_prime_mu0_batch * pw0_batch))))
-
+                loss_IPW4 = -torch.mean(
+                    ((g_batch * s_batch / q) * ((pred * a_batch * y_batch) / pw1_batch)) \
+                    + ((g_batch * s_batch / q) * (((1.0 - pred) * (1.0 - a_batch) * y_batch) / pw0_batch)) \
+                    + (((1.0 - g_batch) * s_batch / q) * (((1.0 - pred) * (1.0 - a_batch) * r0_batch * (mu0_batch + (y_batch - h_mu0_batch) / h_prime_mu0_batch)) / pw0_batch)))
                 optimizer.zero_grad()
                 loss_IPW4.backward()
                 optimizer.step()
