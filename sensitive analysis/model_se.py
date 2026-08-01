@@ -204,7 +204,7 @@ class Model_policy3(nn.Module):
         return y
 
 
-######## under assumption 1,3-4 ,se estimator, use two datasets to learn the optimal policy of the target dataset
+######## under assumption 1,3-5 ,se estimator, use two datasets to learn the optimal policy of the target dataset
 class Model_policy0(nn.Module):
     def __init__(self, input_dim):
         super(Model_policy0, self).__init__()

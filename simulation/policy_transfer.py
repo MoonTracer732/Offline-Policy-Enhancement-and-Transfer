@@ -8,6 +8,19 @@ from model_dr import Model_policy_OR1, Model_policy_OR0
 from model_ipw import Model_policy_IPW1, Model_policy_IPW2 , Model_policy_IPW3 , Model_policy_IPW0
 from model_sn_ips import  Model_policy_SN_IPS0
 from model_switch import Model_policy_SW0
+import random
+import torch
+
+SEED = 2026
+
+def set_seed(seed):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
 
 data00 = pd.read_csv(R".\simulation\sim_data\data0_r0_2.csv")
 
@@ -28,6 +41,8 @@ def pred(dict_data, RCT_index0, RCT_index1, RCT_index, OS_index, model, trials, 
 
 
     for i in range(trials):
+        # fix randomness per trial: reproducible and independent of run order
+        set_seed(SEED + i)
         # print(f"the {i}'th experiment.",i)
 
         X = dict_data['X']
@@ -85,9 +100,9 @@ def pred(dict_data, RCT_index0, RCT_index1, RCT_index, OS_index, model, trials, 
 
         # G=1 Reward under assumption1
         model_our1 = model(input_dim=dict_data['X'].shape[1])
-        h_mu0_X = np.zeros(len(dict_data['X']))  # 未在模型中使用的参数
-        h_prime_mu0_X = np.zeros(len(dict_data['X']))  # 未在模型中使用的参数
-        model_our1.fit(X,A, G,Y, q,p_hat, s_hat, e_hat, r0_hat, mu1_hat, mu0_hat, h_mu0_X, h_prime_mu0_X, len(dict_data['X']), num_epoch=num_epoch, batch_size=batch_size, lr=lr)
+        model_our1.fit(x=X, a=A, g=G, y=Y, q=q, p=p_hat, s=s_hat, e=e_hat, r0=r0_hat,
+                       mu1=mu1_hat, mu0=mu0_hat, N=len(dict_data['X']),
+                       num_epoch=num_epoch, batch_size=batch_size, lr=lr)
         # (self, x, a, g, y, q,p, s, e, r0, mu1, mu0, N, num_epoch=1000, batch_size=64, lr=0.01, tol=1e-4)
 
         optimal_pi_ = np.where(dict_data['Y(1)'][OS_index] - dict_data['Y(0)'][OS_index] > 0, 1, 0)
@@ -118,6 +133,8 @@ def pred(dict_data, RCT_index0, RCT_index1, RCT_index, OS_index, model, trials, 
 
 
 if __name__ == '__main__':
+    set_seed(SEED)
+    print("seed:", SEED)
     data0 = pd.read_csv(
         r".\simulation\sim_data\data0_r0_2.csv")
     data1 = pd.read_csv(

@@ -39,8 +39,10 @@ Metrics (evaluated on the RCT units against the oracle potential outcomes)
 Outputs
 -------
     <out>_values.csv
-    plot_concept_reward.pdf / _zoom.pdf, plot_concept_error.pdf,
-    plot_concept_welfare.pdf   (+ .png previews)
+    plot_concept_reward.pdf        main text  (y-axis zoomed to --zoom)
+    plot_concept_reward_full.pdf   appendix   (full range; SE2 collapse visible)
+    plot_concept_error.pdf, plot_concept_welfare.pdf
+    (each also written as .png for quick preview)
 
 Usage
 -----
@@ -78,11 +80,12 @@ ORDER = ["SE1", "SE2", "SE3", "SE4"]
 
 # style matched to plot4.pdf
 STYLE = {
-    "SE1":  dict(color="magenta",    ls="-.", marker="o", ms=9),
-    "SE2":  dict(color="blue",       ls=":",  marker="s", ms=9),
-    "SE3":  dict(color="green",      ls="--", marker="^", ms=9),
-    "SE4":  dict(color="darkorange", ls="-",  marker="*", ms=15),
-    "real": dict(color="red",        ls="-",  marker="D", ms=9),
+    "SE1":  dict(color="magenta",    ls="-.", marker="o", ms=7),
+    "SE2":  dict(color="blue",       ls=":",  marker="s", ms=7),
+    "SE3":  dict(color="green",      ls="--", marker="^", ms=7),
+    "SE4":  dict(color="darkorange", ls="-",  marker="*", ms=10),
+    # oracle: red solid line with a diamond marker, matching the other figures.
+    "real": dict(color="red",        ls="-",  marker="d", ms=7),
 }
 
 
@@ -202,22 +205,27 @@ def evaluate(gamma, delta, trials, seed0, num_epoch, batch_size):
 def _apply_style():
     plt.rcParams.update({
         "font.size": 16, "axes.labelsize": 20, "axes.labelweight": "bold",
-        "xtick.labelsize": 16, "ytick.labelsize": 16, "legend.fontsize": 15,
-        "lines.linewidth": 2.6, "axes.linewidth": 1.4,
+        "xtick.labelsize": 16, "ytick.labelsize": 16, "legend.fontsize": 13,
+        "axes.linewidth": 1.4,
     })
 
 
 def _panel(xs, series, ylabel, fname, prefix, real=None, ylim=None, loc="best"):
     fig, ax = plt.subplots(figsize=(5.6, 4.4))
-    for n in ORDER:
-        ax.plot(xs, [series[n][x] for x in xs], label=f"{prefix}_{n}", **STYLE[n])
+    # reference first -> method curves are drawn on top of it
     if real is not None:
         ax.plot(xs, [real[x] for x in xs], label=f"{prefix}_real", **STYLE["real"])
+    for n in ORDER:
+        ax.plot(xs, [series[n][x] for x in xs], label=f"{prefix}_{n}", **STYLE[n])
     ax.set_xlabel("Degree of Concept Shift", fontweight="bold")
     ax.set_ylabel(ylabel, fontweight="bold")
     if ylim:
         ax.set_ylim(*ylim)
-    ax.legend(loc=loc, framealpha=0.9, edgecolor="lightgray")
+    handles, labels = ax.get_legend_handles_labels()
+    if real is not None:      # move the reference entry to the end of the legend
+        handles, labels = handles[1:] + handles[:1], labels[1:] + labels[:1]
+    ax.legend(handles, labels, loc=loc, framealpha=0.85,
+              edgecolor="lightgray", handlelength=2.2, borderpad=0.35)
     ax.tick_params(width=1.4, length=5)
     fig.tight_layout()
     for ext in ("pdf", "png"):
@@ -268,10 +276,14 @@ def main():
 
     _apply_style()
     xs = list(args.deltas)
+    # main text: zoomed panel -- SE2 collapses far below and would otherwise
+    # squash SE1/SE3/SE4 and the oracle into the top fifth of the axes,
+    # hiding the SE3-crosses-SE1 point, which is the key evidence.
     _panel(xs, R, "Reward Estimators", "plot_concept_reward", "R1",
-           real=real, loc="center left")
-    _panel(xs, R, "Reward Estimators", "plot_concept_reward_zoom", "R1",
            real=real, ylim=tuple(args.zoom), loc="lower left")
+    # appendix: full range, showing the magnitude of the SE2 collapse
+    _panel(xs, R, "Reward Estimators", "plot_concept_reward_full", "R1",
+           real=real, loc="center left")
     _panel(xs, E, "Policy Errors", "plot_concept_error", "Error", loc="upper left")
     _panel(xs, W, "Welfare Changes", "plot_concept_welfare", "Changes", loc="lower left")
 
